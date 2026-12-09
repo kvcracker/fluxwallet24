@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796831905840,
+      "tag": "0000_flux_wallet_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796831939330,
+      "tag": "0001_payment_logo_storage",
+      "breakpoints": true
+    }
+  ]
+}
