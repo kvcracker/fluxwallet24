@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { PageHeader } from "@/components/flux/PageHeader";
 import { TxRow, txLabel } from "@/components/flux/TxRow";
+import { StatusBadge } from "@/components/flux/StatusBadge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fmtDate, requestsQuery, taka, txQuery, useProfile } from "@/lib/wallet";
 
@@ -49,9 +50,4 @@ function HistoryPage() {
       </div>
     </div>
   );
-}
-
-export function StatusBadge({ s }: { s: string }) {
-  const cls = s === "approved" || s === "completed" ? "bg-success/15 text-success" : s === "rejected" ? "bg-destructive/15 text-destructive" : "bg-warning/15 text-warning";
-  return <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${cls}`}>{s}</span>;
 }
