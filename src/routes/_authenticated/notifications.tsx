@@ -27,7 +27,7 @@ function NotificationsPage() {
   }, [notes, p, qc]);
 
   async function enablePush() {
-    if (typeof Notification === "undefined") return toast.error("This browser doesn't support notifications");
+    if (typeof Notification === "undefined") return void toast.error("This browser doesn't support notifications");
     const r = await Notification.requestPermission();
     setPerm(r);
     if (r === "granted") toast.success("Browser notifications on");

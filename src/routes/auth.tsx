@@ -37,8 +37,8 @@ function AuthPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!PHONE_RE.test(phone)) return toast.error("Enter a valid 11-digit mobile number (01XXXXXXXXX)");
-    if (!PIN_RE.test(pin)) return toast.error("PIN must be 6 digits");
+    if (!PHONE_RE.test(phone)) return void toast.error("Enter a valid 11-digit mobile number (01XXXXXXXXX)");
+    if (!PIN_RE.test(pin)) return void toast.error("PIN must be 6 digits");
     setBusy(true);
     try {
       if (signup) {

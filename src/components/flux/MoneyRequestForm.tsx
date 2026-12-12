@@ -30,13 +30,13 @@ export function MoneyRequestForm({ kind }: { kind: "deposit" | "withdraw" }) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!m) return toast.error("Choose a method");
+    if (!m) return void toast.error("Choose a method");
     setBusy(true);
     const res = kind === "deposit"
       ? await supabase.rpc("request_deposit", { _method: m.id, _amount: Number(amount), _account: account, _reference: reference })
       : await supabase.rpc("request_withdraw", { _method: m.id, _amount: Number(amount), _account: account, _pin: pin });
     setBusy(false);
-    if (res.error) { setPin(""); return toast.error(errMsg(res.error)); }
+    if (res.error) { setPin(""); return void toast.error(errMsg(res.error)); }
     toast.success(kind === "deposit" ? "Deposit submitted for approval" : "Withdrawal submitted — funds on hold");
     setAmount(""); setAccount(""); setReference(""); setPin("");
     for (const k of ["requests", "profile", "notifications"]) qc.invalidateQueries({ queryKey: [k] });

@@ -31,30 +31,30 @@ function SendPage() {
   const idem = useRef<string>(crypto.randomUUID());
 
   async function findRecipient() {
-    if (!/^\d{10}$/.test(wallet)) return toast.error("Wallet number must be 10 digits");
-    if (wallet === p?.wallet_number) return toast.error("You cannot send money to yourself");
+    if (!/^\d{10}$/.test(wallet)) return void toast.error("Wallet number must be 10 digits");
+    if (wallet === p?.wallet_number) return void toast.error("You cannot send money to yourself");
     setBusy(true);
     const { data, error } = await supabase.rpc("lookup_wallet", { _wallet: wallet });
     setBusy(false);
-    if (error || !data?.[0]) return toast.error("Wallet not found");
+    if (error || !data?.[0]) return void toast.error("Wallet not found");
     setRcpt(data[0].display_name);
     setStep(2);
   }
 
   function review() {
     const a = Number(amount);
-    if (!a || a <= 0) return toast.error("Enter an amount");
-    if (s && (a < Number(s.min_transfer) || a > Number(s.max_transfer))) return toast.error(`Amount must be between ${taka(s.min_transfer)} and ${taka(s.max_transfer)}`);
-    if (p && a > Number(p.balance)) return toast.error("Insufficient balance");
+    if (!a || a <= 0) return void toast.error("Enter an amount");
+    if (s && (a < Number(s.min_transfer) || a > Number(s.max_transfer))) return void toast.error(`Amount must be between ${taka(s.min_transfer)} and ${taka(s.max_transfer)}`);
+    if (p && a > Number(p.balance)) return void toast.error("Insufficient balance");
     setStep(3);
   }
 
   async function confirm() {
-    if (pin.length !== 6) return toast.error("Enter your 6-digit PIN");
+    if (pin.length !== 6) return void toast.error("Enter your 6-digit PIN");
     setBusy(true);
     const { data, error } = await supabase.rpc("send_money", { _to_wallet: wallet, _amount: Number(amount), _pin: pin, _idem: idem.current, _note: note });
     setBusy(false);
-    if (error) { setPin(""); return toast.error(errMsg(error)); }
+    if (error) { setPin(""); return void toast.error(errMsg(error)); }
     const r = data as { id: string };
     for (const k of ["profile", "transactions", "notifications"]) qc.invalidateQueries({ queryKey: [k] });
     navigate({ to: "/receipt/$id", params: { id: r.id }, replace: true });

@@ -87,7 +87,7 @@ function Requests() {
   async function review(id: string, approve: boolean) {
     const note = approve ? null : window.prompt("Reason for rejection (optional)") ?? null;
     const { error } = await supabase.rpc("admin_review_request", { _id: id, _approve: approve, ...(note ? { _note: note } : {}) });
-    if (error) return toast.error(errMsg(error));
+    if (error) return void toast.error(errMsg(error));
     toast.success(approve ? "Approved" : "Rejected");
     qc.invalidateQueries({ queryKey: ["admin"] });
   }
@@ -122,7 +122,7 @@ function UsersTab() {
   const list = (data ?? []).filter((u) => !q || u.wallet_number.includes(q) || u.phone.includes(q) || u.full_name.toLowerCase().includes(q.toLowerCase()));
   async function toggle(id: string, status: string) {
     const { error } = await supabase.rpc("admin_set_user_status", { _user: id, _status: status === "active" ? "frozen" : "active" });
-    if (error) return toast.error(errMsg(error));
+    if (error) return void toast.error(errMsg(error));
     qc.invalidateQueries({ queryKey: ["admin", "users"] });
   }
   return (
@@ -161,7 +161,7 @@ function MethodsTab() {
   const refresh = () => qc.invalidateQueries({ queryKey: ["methods"] });
   async function add() {
     const { error } = await supabase.from("payment_methods").insert({ name: "New method", kind: "both", sort_order: (data?.length ?? 0) + 1 });
-    if (error) return toast.error(errMsg(error));
+    if (error) return void toast.error(errMsg(error));
     refresh();
   }
   return (
@@ -179,21 +179,21 @@ function MethodEditor({ m, onChange }: { m: Method; onChange: () => void }) {
     setBusy(true);
     const { error } = await supabase.from("payment_methods").update(f).eq("id", m.id);
     setBusy(false);
-    if (error) return toast.error(errMsg(error));
+    if (error) return void toast.error(errMsg(error));
     toast.success("Saved"); onChange();
   }
   async function remove() {
     if (!window.confirm(`Delete ${m.name}?`)) return;
     if (m.logo_url) await supabase.storage.from("payment-logos").remove([m.logo_url]);
     const { error } = await supabase.from("payment_methods").delete().eq("id", m.id);
-    if (error) return toast.error(errMsg(error));
+    if (error) return void toast.error(errMsg(error));
     onChange();
   }
   async function upload(file: File) {
-    if (file.size > 2 * 1024 * 1024) return toast.error("Logo must be under 2 MB");
+    if (file.size > 2 * 1024 * 1024) return void toast.error("Logo must be under 2 MB");
     const path = `${m.id}/${Date.now()}-${file.name.replace(/[^\w.]/g, "")}`;
     const { error } = await supabase.storage.from("payment-logos").upload(path, file, { contentType: file.type });
-    if (error) return toast.error(errMsg(error));
+    if (error) return void toast.error(errMsg(error));
     if (m.logo_url) await supabase.storage.from("payment-logos").remove([m.logo_url]);
     await supabase.from("payment_methods").update({ logo_url: path }).eq("id", m.id);
     toast.success("Logo updated"); onChange();
@@ -233,16 +233,16 @@ function SettingsTab() {
   const [f, setF] = useState<Record<string, string | boolean>>({});
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  useEffect(() => { if (s) setF({ ...s, min_transfer: String(s.min_transfer), max_transfer: String(s.max_transfer), min_deposit: String(s.min_deposit), min_withdraw: String(s.min_withdraw) }); }, [s]);
+  useEffect(() => { if (s) setF({ announcement: s.announcement, deposits_enabled: s.deposits_enabled, transfers_enabled: s.transfers_enabled, withdrawals_enabled: s.withdrawals_enabled, min_transfer: String(s.min_transfer), max_transfer: String(s.max_transfer), min_deposit: String(s.min_deposit), min_withdraw: String(s.min_withdraw) }); }, [s]);
   async function save() {
     const { error } = await supabase.rpc("admin_update_settings", { _s: f });
-    if (error) return toast.error(errMsg(error));
+    if (error) return void toast.error(errMsg(error));
     toast.success("Settings saved"); qc.invalidateQueries({ queryKey: ["settings"] });
   }
   async function broadcast() {
-    if (!title.trim()) return toast.error("Add a title");
+    if (!title.trim()) return void toast.error("Add a title");
     const { data, error } = await supabase.rpc("admin_broadcast", { _title: title, _body: body });
-    if (error) return toast.error(errMsg(error));
+    if (error) return void toast.error(errMsg(error));
     toast.success(`Sent to ${data} users`); setTitle(""); setBody("");
   }
   const nums: [string, string][] = [["min_transfer", "Min transfer"], ["max_transfer", "Max transfer"], ["min_deposit", "Min deposit"], ["min_withdraw", "Min withdrawal"]];

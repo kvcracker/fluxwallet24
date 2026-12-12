@@ -24,7 +24,7 @@ function ProfilePage() {
   const [busy, setBusy] = useState(false);
 
   async function changePin() {
-    if (!p || oldPin.length !== 6 || newPin.length !== 6) return toast.error("Enter both 6-digit PINs");
+    if (!p || oldPin.length !== 6 || newPin.length !== 6) return void toast.error("Enter both 6-digit PINs");
     setBusy(true);
     try {
       const { error: e1 } = await supabase.auth.signInWithPassword({ email: phoneToEmail(p.phone), password: pinToPassword(oldPin) });
