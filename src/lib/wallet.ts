@@ -1,5 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { getPaymentLogoUrls } from "@/lib/payment-logos.functions";
 
 export const PHONE_RE = /^01\d{9}$/;
 export const PIN_RE = /^\d{6}$/;
@@ -52,14 +53,15 @@ export const settingsQuery = () =>
 export const methodsQuery = () =>
   queryOptions({
     queryKey: ["methods"],
+    refetchInterval: 240_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("payment_methods").select("*").order("sort_order");
       if (error) throw error;
       const paths = data.map((m) => m.logo_url).filter((x): x is string => !!x);
       const urls: Record<string, string> = {};
       if (paths.length) {
-        const { data: signed } = await supabase.storage.from("payment-logos").createSignedUrls(paths, 60 * 60 * 6);
-        for (const s of signed ?? []) if (s.path && s.signedUrl) urls[s.path] = s.signedUrl;
+        const signed = await getPaymentLogoUrls({ data: { methodIds: data.filter((m) => m.logo_url).map((m) => m.id) } });
+        for (const s of signed) urls[s.path] = s.signedUrl;
       }
       return data.map((m) => ({ ...m, logoSrc: m.logo_url ? (urls[m.logo_url] ?? null) : null }));
     },

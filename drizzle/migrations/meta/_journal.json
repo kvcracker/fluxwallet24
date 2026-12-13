@@ -15,6 +15,20 @@
       "when": 1796831939330,
       "tag": "0001_payment_logo_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797129829041,
+      "tag": "0002_restrict_payment_logo_reads",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797129915060,
+      "tag": "0003_bind_direct_logo_reads_to_owner",
+      "breakpoints": true
     }
   ]
 }

@@ -32,3 +32,4 @@ use the editor.
 - Restore public-page sign-in state from the single root auth subscriber through AuthSessionContext; keep the integration-managed protected gate unchanged to avoid competing guards.
 - Defer router invalidation outside auth callbacks and ignore repeated same-user sign-in events so tab focus cannot trigger redundant auth checks.
 - Use the shared FluxLogo component for brand display and derive the local favicon from the same selected logo asset so browser and app identity stay consistent.
+- Keep direct payment-logo storage reads owner/admin scoped; issue short-lived shared logo links only after checking payment-method visibility as the authenticated caller, so unrelated files cannot be downloaded.
