@@ -28,7 +28,7 @@ function useLiveNotifications(userId: string) {
         seen.current.add(n.id);
         toast(n.title, { description: n.body });
         if (typeof Notification !== "undefined" && Notification.permission === "granted" && document.visibilityState !== "visible") {
-          try { new Notification(n.title, { body: n.body, icon: "/favicon.svg" }); } catch { /* unsupported */ }
+          try { new Notification(n.title, { body: n.body, icon: "/favicon.png" }); } catch { /* unsupported */ }
         }
         for (const k of ["notifications", "profile", "transactions", "requests"]) qc.invalidateQueries({ queryKey: [k] });
       })
