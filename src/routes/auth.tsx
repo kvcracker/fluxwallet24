@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { FluxLogo } from "@/components/flux/Logo";
 import { PinInput } from "@/components/flux/PinInput";
 import { PHONE_RE, PIN_RE, phoneToEmail, pinToPassword } from "@/lib/wallet";
+import { useSignedInRedirect } from "@/lib/auth-session";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: z.object({ mode: z.string().optional() }),
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
+  const userId = useSignedInRedirect();
   const search = Route.useSearch();
   const navigate = useNavigate();
   const [signup, setSignup] = useState(search.mode === "signup");
@@ -68,6 +70,8 @@ function AuthPage() {
       setBusy(false);
     }
   }
+
+  if (userId === undefined || userId) return <main className="grid min-h-screen place-items-center"><FluxLogo /></main>;
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6">

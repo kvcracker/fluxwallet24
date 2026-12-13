@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Restore public-page sign-in state from the single root auth subscriber through AuthSessionContext; keep the integration-managed protected gate unchanged to avoid competing guards.
+- Defer router invalidation outside auth callbacks and ignore repeated same-user sign-in events so tab focus cannot trigger redundant auth checks.

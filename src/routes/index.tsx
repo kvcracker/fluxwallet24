@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShieldCheck, Zap, BellRing, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FluxLogo } from "@/components/flux/Logo";
+import { useSignedInRedirect } from "@/lib/auth-session";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -25,6 +26,8 @@ const features = [
 ];
 
 function Index() {
+  const userId = useSignedInRedirect();
+  if (userId === undefined || userId) return <main className="grid min-h-screen place-items-center"><FluxLogo /></main>;
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6">
       <header className="flex items-center justify-between">
