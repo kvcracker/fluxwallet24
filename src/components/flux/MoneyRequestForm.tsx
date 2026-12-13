@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { MethodLogo } from "@/components/flux/MethodLogo";
 import { PinInput } from "@/components/flux/PinInput";
 import { StatusBadge } from "@/components/flux/StatusBadge";
+import { DepositAccount } from "@/components/flux/DepositAccount";
 import { errMsg, fmtDate, methodsQuery, requestsQuery, settingsQuery, taka, useProfile } from "@/lib/wallet";
 
 export function MoneyRequestForm({ kind }: { kind: "deposit" | "withdraw" }) {
@@ -58,10 +59,11 @@ export function MoneyRequestForm({ kind }: { kind: "deposit" | "withdraw" }) {
       </div>
       {m && (
         <form onSubmit={submit} className="mt-6 grid gap-4">
-          {(m.account_info || m.instructions) && (
+          {kind === "deposit" && m.account_info && <DepositAccount key={`${m.id}:${m.account_info}`} account={m.account_info} />}
+          {m.instructions && (
             <div className="flex gap-3 rounded-2xl border bg-accent/40 p-3 text-sm">
               <Info className="size-5 shrink-0 text-primary-glow" />
-              <div>{kind === "deposit" && m.account_info && <p className="font-mono font-semibold">{m.account_info}</p>}<p className="text-muted-foreground">{m.instructions}</p></div>
+              <p className="min-w-0 break-words text-muted-foreground">{m.instructions}</p>
             </div>
           )}
           <div className="grid gap-2"><Label htmlFor="amt">Amount (৳){min ? ` · min ${taka(min)}` : ""}</Label>
