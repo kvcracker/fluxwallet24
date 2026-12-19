@@ -1,11 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, Info, BellRing } from "lucide-react";
-import { toast } from "sonner";
+import { useEffect } from "react";
+import { ArrowDownLeft, ArrowUpRight, Info } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/flux/PageHeader";
-import { Button } from "@/components/ui/button";
+import { PushSettings } from "@/components/flux/PushSettings";
 import { fmtDate, notificationsQuery, useProfile } from "@/lib/wallet";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
@@ -17,8 +16,6 @@ function NotificationsPage() {
   const qc = useQueryClient();
   const { data: p } = useProfile();
   const { data: notes } = useQuery(notificationsQuery());
-  const [perm, setPerm] = useState<string>("default");
-  useEffect(() => { setPerm(typeof Notification === "undefined" ? "unsupported" : Notification.permission); }, []);
 
   useEffect(() => {
     if (!p || !(notes ?? []).some((n) => !n.read)) return;
@@ -26,24 +23,11 @@ function NotificationsPage() {
       .then(() => qc.invalidateQueries({ queryKey: ["notifications"] }));
   }, [notes, p, qc]);
 
-  async function enablePush() {
-    if (typeof Notification === "undefined") return void toast.error("This browser doesn't support notifications");
-    const r = await Notification.requestPermission();
-    setPerm(r);
-    if (r === "granted") toast.success("Browser notifications on");
-  }
-
   return (
     <div>
       <PageHeader title="Notifications" />
       <div className="px-4">
-        {perm !== "granted" && perm !== "unsupported" && (
-          <div className="mb-4 flex items-center gap-3 rounded-2xl border bg-accent/40 p-3">
-            <BellRing className="size-5 shrink-0 text-primary-glow" />
-            <p className="min-w-0 flex-1 text-sm">Get browser alerts for money sent and received.</p>
-            <Button size="sm" onClick={enablePush} className="rounded-xl">Enable</Button>
-          </div>
-        )}
+        <PushSettings />
         <div className="rounded-3xl border bg-card p-1">
           {(notes ?? []).length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">No notifications yet.</p> :
             (notes ?? []).map((n) => {

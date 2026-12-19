@@ -35,3 +35,4 @@ use the editor.
 - Keep direct payment-logo storage reads owner/admin scoped; issue short-lived shared logo links only after checking payment-method visibility as the authenticated caller, so unrelated files cannot be downloaded.
 - Keep deposit receiving-account display and clipboard feedback in DepositAccount, keyed by method and account so copied state resets when the destination changes.
 - Bind has_role membership probes to the signed-in user or an authenticated administrator, using a direct protected role lookup to avoid recursive policies.
+- Deliver transaction web push through notification-insert jobs and the authenticated Cloud public dispatch route; use owner-bound RPCs for portable device registration, keep tokens/credentials private, and revoke devices before sign-out.

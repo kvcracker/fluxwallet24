@@ -9,6 +9,9 @@ import { PinInput } from "@/components/flux/PinInput";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { errMsg, fmtDate, groupWallet, phoneToEmail, pinToPassword, useProfile } from "@/lib/wallet";
+import { useServerFn } from "@tanstack/react-start";
+import { unregisterPushDevice } from "@/lib/push.functions";
+import { currentPushToken, removeWebPush } from "@/lib/web-push";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({ meta: [{ title: "Profile — Flux Wallet" }, { name: "description", content: "Your Flux Wallet profile and security." }, { property: "og:title", content: "Profile — Flux Wallet" }, { property: "og:description", content: "Profile and security." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -19,6 +22,7 @@ function ProfilePage() {
   const { data: p } = useProfile();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const unregister = useServerFn(unregisterPushDevice);
   const [oldPin, setOldPin] = useState("");
   const [newPin, setNewPin] = useState("");
   const [busy, setBusy] = useState(false);
@@ -37,6 +41,14 @@ function ProfilePage() {
   }
 
   async function signOut() {
+    try {
+      const token = await currentPushToken();
+      if (token) await unregister({ data: { token } });
+      await removeWebPush();
+    } catch {
+      toast.error("Could not safely disconnect phone alerts. Please retry before signing out.");
+      return;
+    }
     await qc.cancelQueries();
     qc.clear();
     await supabase.auth.signOut();

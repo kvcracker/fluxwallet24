@@ -201,6 +201,104 @@ export type Database = {
         }
         Relationships: []
       }
+      push_deliveries: {
+        Row: {
+          attempts: number
+          claimed_at: string | null
+          device_id: string
+          error_code: string | null
+          notification_id: string
+          sent_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          claimed_at?: string | null
+          device_id: string
+          error_code?: string | null
+          notification_id: string
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          attempts?: number
+          claimed_at?: string | null
+          device_id?: string
+          error_code?: string | null
+          notification_id?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_deliveries_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "push_devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_deliveries_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_devices: {
+        Row: {
+          id: string
+          origin: string
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          origin: string
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          origin?: string
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_devices_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_dispatch_config: {
+        Row: {
+          bearer_secret: string
+          callback_url: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          bearer_secret: string
+          callback_url: string
+          id: number
+        }
+        Update: {
+          bearer_secret?: string
+          callback_url?: string
+          id?: number
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           amount: number
@@ -341,6 +439,17 @@ export type Database = {
       }
       admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_update_settings: { Args: { _s: Json }; Returns: undefined }
+      claim_notification_push: {
+        Args: { _notification_id: string }
+        Returns: {
+          body: string
+          device_id: string
+          origin: string
+          title: string
+          token: string
+          tx_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -354,6 +463,10 @@ export type Database = {
           display_name: string
           wallet_number: string
         }[]
+      }
+      register_wallet_push: {
+        Args: { _origin: string; _token: string }
+        Returns: undefined
       }
       request_deposit: {
         Args: {
@@ -383,6 +496,8 @@ export type Database = {
         }
         Returns: Json
       }
+      test_wallet_push: { Args: { _token: string }; Returns: undefined }
+      unregister_wallet_push: { Args: { _token: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

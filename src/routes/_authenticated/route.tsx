@@ -5,6 +5,9 @@ import { Home, Send, History, Bell, User, Shield } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/lib/wallet";
+import { useServerFn } from "@tanstack/react-start";
+import { registerPushDevice } from "@/lib/push.functions";
+import { currentPushToken } from "@/lib/web-push";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -27,9 +30,6 @@ function useLiveNotifications(userId: string) {
         if (seen.current.has(n.id)) return;
         seen.current.add(n.id);
         toast(n.title, { description: n.body });
-        if (typeof Notification !== "undefined" && Notification.permission === "granted" && document.visibilityState !== "visible") {
-          try { new Notification(n.title, { body: n.body, icon: "/favicon.png" }); } catch { /* unsupported */ }
-        }
         for (const k of ["notifications", "profile", "transactions", "requests"]) qc.invalidateQueries({ queryKey: [k] });
       })
       .subscribe();
@@ -39,6 +39,14 @@ function useLiveNotifications(userId: string) {
 
 function Layout() {
   const { userId } = Route.useRouteContext();
+  const register = useServerFn(registerPushDevice);
+  useEffect(() => {
+    let active = true;
+    void currentPushToken().then(async (token) => {
+      if (token && active) await register({ data: { token } });
+    }).catch(() => { /* Users can retry from Alerts without disrupting their wallet. */ });
+    return () => { active = false; };
+  }, [userId, register]);
   useLiveNotifications(userId);
   const { data: p } = useProfile();
   const path = useRouterState({ select: (s) => s.location.pathname });

@@ -36,6 +36,20 @@
       "when": 1797130332401,
       "tag": "0004_scope_role_membership_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797713368955,
+      "tag": "0005_transaction_push_delivery",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797713563230,
+      "tag": "0006_portable_push_registration",
+      "breakpoints": true
     }
   ]
 }

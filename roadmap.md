@@ -1,5 +1,7 @@
 # Requested work
-- [ ] Add Firebase web push for transaction alerts with amount, the exact brand name "Flux Wallet", and the existing Flux logo; support Vercel hosting and verify standalone-browser behavior.
+- [x] Add Firebase web push for transaction alerts with amount, the exact brand name "Flux Wallet", and the existing Flux logo; verify phone/desktop controls, protected dispatch, 26 tests, and Firebase validate-only success. Vercel registration uses owner-bound RPCs while dispatch remains published on Lovable Cloud.
+- [ ] Final phone delivery check: waits for publishing and a real supported phone/browser to grant notification permission.
+- [ ] Website-to-app native push: waits for the chosen converter's native push/identity bridge and a generated APK; browser push alone does not guarantee WebView delivery.
 - [x] Restore signed-in users to their wallet on website reopen and verify reload/sign-out behavior with a temporary test account.
 - [x] Create and install a new Flux Wallet logo and matching favicon; verify mobile and desktop.
 - [x] Show the deposit receiving account clearly with a copy button; verified clipboard contents, method changes, long accounts, and mobile/desktop layouts using a temporary test user and display-only account fixtures.
